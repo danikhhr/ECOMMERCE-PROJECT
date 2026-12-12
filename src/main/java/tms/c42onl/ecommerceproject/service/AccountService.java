@@ -19,29 +19,30 @@ public class AccountService {
     private AccountDAO accountDAO;
 
     public String deleteAccount(AccountDTO dto) {
-        log.trace("Проверка права на удаление");
+        log.trace("Транзакция удаления: поиск учётной записи");
         Optional<Account> account = accountDAO.findAccountByUsername(dto.getUsername());
-        if(account.isPresent()) {
-            log.trace("Удаление передано в Hibernate");
-            accountDAO.deleteAccount(account.get());
-            log.trace("Transaction has been done");
-            return "Account has been deleted";
-        } else {
-            log.trace("Account not found");
-            return "Account not found";
+
+        if (account.isEmpty()) {
+            log.debug("Удаление не выполнено: учётная запись не найдена");
+            return "Удаление не выполнено: учётная запись не найдена";
         }
+
+        accountDAO.deleteAccount(account.get());
+        log.trace("Вызов DAO для удаления завершён");
+        return "Аккаунт успешно удален";
     }
 
     public String deleteAccount(Account account) {
-        log.trace("Проверка права на удаление");
-        if(accountDAO.findAccountByUsername(account)) {
-            log.trace("Удаление передано в Hibernate");
+        log.trace("Проверяется наличие учётной записи");
+
+        if (accountDAO.findAccountByUsername(account)) {
+            log.trace("Учётная запись найдена, вызывается удаление через DAO");
             accountDAO.deleteAccount(account);
-            log.trace("Transaction has been done");
-            return "Account has been deleted";
+            log.trace("Вызов DAO для удаления завершён");
+            return "Аккаунт успешно удален";
         } else {
-            log.trace("Account not found");
-            return "Account not found";
+            log.debug("Удаление не выполнено: учётная запись не найдена");
+            return "Удаление не выполнено: учётная запись не найдена";
         }
     }
 }

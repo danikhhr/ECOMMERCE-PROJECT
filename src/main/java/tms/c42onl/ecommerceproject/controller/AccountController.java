@@ -26,20 +26,7 @@ public class AccountController {
     private AccountService accountService;
 
     @GetMapping("/account/delete")
-    public String showProfile(HttpServletRequest request, Model model) {
-        HttpSession session = request.getSession();
-
-        if(session.getAttribute("account") == null){
-            return "";
-        }
-
-        String token = session.getAttribute("token").toString();
-        if(token == null){
-            token = UUID.randomUUID().toString();
-            session.setAttribute("token", token);
-        }
-
-        model.addAttribute("token", token);
+    public String showProfile() {
         return "deleteAccount";
     }
 
@@ -54,20 +41,26 @@ public class AccountController {
 //    }
 
     @DeleteMapping("/account/delete")
-    public String deleteAccountе(HttpServletRequest request, Model model) {
-        HttpSession session = request.getSession();
+    public String deleteAccount(HttpSession session, Model model) {
+        log.trace("Проверяется наличие аккаунта в текущей сессии");
 
-        if(session.getAttribute("account") == null){
-            return "";
+        Account account = (Account) session.getAttribute("account");
+
+        if (account == null) {
+            log.debug("Удаление отклонено: в сессии отсутствует аккаунт");
+            return "redirect:/login";
         }
 
-        Account account = (Account)session.getAttribute("account");
+        log.trace("Для удаления выбран аккаунт из текущей сессии");
 
         String message = accountService.deleteAccount(account);
-        log.debug(message);
-
         model.addAttribute("message", message);
-        session.invalidate();
+
+        if ("Account has been deleted".equals(message)) {
+            log.debug("Учётная запись удалена");
+            session.invalidate();
+            log.trace("Сессия пользователя завершена");
+        }
 
         return "deleteAccount";
     }
