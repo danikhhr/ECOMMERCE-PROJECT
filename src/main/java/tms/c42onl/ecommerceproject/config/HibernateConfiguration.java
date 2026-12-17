@@ -12,7 +12,7 @@ import javax.sql.DataSource;
 import java.util.Properties;
 
 @Configuration
-@EnableTransactionManagement
+@EnableTransactionManagement(proxyTargetClass = true)
 @ComponentScan(basePackages = "tms.c42onl.ecommerceproject")
 public class HibernateConfiguration {
     @Bean
@@ -21,7 +21,7 @@ public class HibernateConfiguration {
         basicDataSource.setDriverClassName("org.postgresql.Driver");
         basicDataSource.setUrl("jdbc:postgresql://localhost:5432/postgres");
         basicDataSource.setUsername("postgres");
-        basicDataSource.setPassword("postgres");
+        basicDataSource.setPassword("root");
         return basicDataSource;
     }
 

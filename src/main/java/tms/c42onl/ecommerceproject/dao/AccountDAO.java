@@ -31,22 +31,9 @@ public class AccountDAO {
     }
 
     public Optional<Account> findAccountByUsername(String username) {
-        return Optional.of(getSession()
+        return Optional.ofNullable(getSession()
                 .createQuery("from Account where username =:username", Account.class)
                 .setParameter("username", username)
                 .uniqueResult());
-    }
-
-    public boolean findAccountByUsername(Account account) {
-        if(getSession()
-                .createQuery("from Account where username =:username", Account.class)
-                .setParameter("username", account.getUsername())
-                .uniqueResult() == null) {
-            return false;
-        } else return true;
-    }
-
-    public Optional<Account> findAccountById(Long id) {
-        return Optional.of(getSession().find(Account.class, id));
     }
 }

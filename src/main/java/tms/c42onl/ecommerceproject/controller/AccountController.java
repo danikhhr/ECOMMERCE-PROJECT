@@ -2,66 +2,69 @@ package tms.c42onl.ecommerceproject.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import tms.c42onl.ecommerceproject.dto.AccountDTO;
 import tms.c42onl.ecommerceproject.entity.Account;
 import tms.c42onl.ecommerceproject.service.AccountService;
 
-import java.io.IOException;
-import java.util.UUID;
-
-
 @Slf4j
 @Controller
+@RequestMapping("/account")
 public class AccountController {
 
     @Autowired
     private AccountService accountService;
 
-    @GetMapping("/account/delete")
-    public String showProfile() {
-        return "deleteAccount";
+    @Autowired
+    private SecurityContextLogoutHandler securityContextLogoutHandler;
+
+    @GetMapping
+    public String showAccountProfile(Authentication authentication, Model model) {
+        model.addAttribute("username", authentication.getName());
+        return "account";
     }
 
-//    @DeleteMapping("/account/delete")
-//    public String deleteAccount(@RequestParam AccountDTO dto, Model model) {
-//        String message = accountService.deleteAccount(dto);
-//        log.debug(message);
-//
-//        model.addAttribute("message", message);
-//
-//        return "redirect:/account";
-//    }
+    @GetMapping("/reg")
+    public String showRegistrationPage() {
+        return "register";
+    }
 
-    @DeleteMapping("/account/delete")
-    public String deleteAccount(HttpSession session, Model model) {
-        log.trace("Проверяется наличие аккаунта в текущей сессии");
+    @PostMapping("/reg")
+    public String createAccount(@Valid AccountDTO dto, Model model) {
+        String result = accountService.createAccount(dto);
 
-        Account account = (Account) session.getAttribute("account");
-
-        if (account == null) {
-            log.debug("Удаление отклонено: в сессии отсутствует аккаунт");
-            return "redirect:/login";
+        if ("Username already exists".equals(result)) {
+            model.addAttribute("error", "Этот логин уже занят");
+            model.addAttribute("username", dto.getUsername());
+            return "register";
         }
 
-        log.trace("Для удаления выбран аккаунт из текущей сессии");
+        log.debug("Регистрация завершена: аккаунт создан");
+        return "redirect:/login?registered";
+    }
 
-        String message = accountService.deleteAccount(account);
-        model.addAttribute("message", message);
+    @PostMapping("/delete")
+    public String deleteAccount(Authentication authentication,
+                                HttpServletRequest request,
+                                HttpServletResponse response) {
+        Account account = (Account) authentication.getPrincipal();
+        log.trace("Для удаления выбран аккаунт текущего пользователя");
 
-        if ("Account has been deleted".equals(message)) {
-            log.debug("Учётная запись удалена");
-            session.invalidate();
-            log.trace("Сессия пользователя завершена");
-        }
+        accountService.deleteAccount(account);
+        log.debug("Аккаунт удалён");
 
-        return "deleteAccount";
+        securityContextLogoutHandler.logout(request, response, authentication);
+        log.trace("Сессия пользователя завершена после удаления аккаунта");
+
+        return "redirect:/login";
     }
 }

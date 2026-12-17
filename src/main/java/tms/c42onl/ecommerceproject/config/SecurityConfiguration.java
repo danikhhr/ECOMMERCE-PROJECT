@@ -17,10 +17,20 @@ public class SecurityConfiguration {
     public SecurityFilterChain configure(HttpSecurity httpSecurity) {
         return httpSecurity
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/")
+                        .requestMatchers("/", "/account/reg")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/account/delete")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/account")
                         .authenticated())
+                .formLogin(l -> l
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/account")
+                        .permitAll())
+                .logout(l -> l
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login")
+                        .permitAll())
                 .build();
     }
 
