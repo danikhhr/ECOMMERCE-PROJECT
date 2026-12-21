@@ -2,12 +2,10 @@ package tms.c42onl.ecommerceproject.dao;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.query.Query;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestParam;
-import tms.c42onl.ecommerceproject.entity.Account;
+import tms.c42onl.ecommerceproject.entity.User;
 
 import java.util.Optional;
 
@@ -22,18 +20,14 @@ public class AccountDAO {
         return sessionFactory.getCurrentSession();
     }
 
-    public void deleteAccount(Account account) {
-        getSession().remove(account);
+    public void deleteAccount(User user) {
+        getSession().remove(user);
     }
 
-    public void saveAccount(Account account) {
-        getSession().persist(account);
-    }
-
-    public Optional<Account> findAccountByUsername(String username) {
+    public Optional<User> findAccountByEmail(String email) {
         return Optional.ofNullable(getSession()
-                .createQuery("from Account where username =:username", Account.class)
-                .setParameter("username", username)
+                .createQuery("from User where email =:email", User.class)
+                .setParameter("email", email)
                 .uniqueResult());
     }
 }

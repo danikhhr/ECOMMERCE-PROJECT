@@ -19,9 +19,9 @@ public class HibernateConfiguration {
     public DataSource dataSource() {
         BasicDataSource basicDataSource = new BasicDataSource();
         basicDataSource.setDriverClassName("org.postgresql.Driver");
-        basicDataSource.setUrl("jdbc:postgresql://localhost:5432/postgres");
-        basicDataSource.setUsername("postgres");
-        basicDataSource.setPassword("root");
+        basicDataSource.setUrl(System.getenv("DB_URL"));
+        basicDataSource.setUsername(System.getenv("DB_USERNAME"));
+        basicDataSource.setPassword(System.getenv("DB_PASSWORD"));
         return basicDataSource;
     }
 
@@ -44,7 +44,6 @@ public class HibernateConfiguration {
     private Properties hibernateProperties() {
         Properties properties = new Properties();
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
-        properties.setProperty("hibernate.hbm2ddl.auto", "create-drop");
         properties.setProperty("hibernate.show_sql", "true");
         properties.setProperty("hibernate.format_sql", "true");
         return properties;
